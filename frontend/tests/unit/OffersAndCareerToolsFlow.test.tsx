@@ -11,6 +11,7 @@ import { ProfileImprovementDrawer } from '../../src/features/career-tools/compon
 import { ApplicationScoreBreakdownModal } from '../../src/features/career-tools/components/ApplicationScoreBreakdownModal';
 import * as OfferHooksModule from '../../src/features/offers/hooks';
 import * as CareerHooksModule from '../../src/features/career-tools/hooks';
+import * as AtsHooksModule from '../../src/features/ats-scoring/hooks';
 import type { JobOfferDto } from '../../src/features/offers/types';
 import type {
   CvHealthCheckResultDto,
@@ -329,17 +330,60 @@ describe('Epic 13: Offers, Hiring & Applicant Career Tools (FR-RC-24, FR-RC-25, 
   });
 
   describe('6. Applicant Post-Apply Score Feedback Modal (FR-AP-22)', () => {
-    it('renders ATS match score and component score breakdown', () => {
+    it('renders real ATS match score, component breakdown, and job-specific skill gaps', () => {
       const mockApplication: any = {
         id: 'app-1',
         jobId: 'job-1',
-        jobTitle: 'Senior Cloud Engineer',
-        companyName: 'CloudScale Inc',
-        status: 'INTERVIEW',
-        overallScore: 84,
+        jobTitle: 'Tour Guide',
+        companyName: 'DinuTours',
+        status: 'APPLIED',
+        overallScore: 68,
         appliedAt: new Date().toISOString(),
         canWithdraw: true,
       };
+
+      vi.spyOn(AtsHooksModule, 'useApplicationAtsScore').mockReturnValue({
+        data: {
+          id: 'score-1',
+          applicationId: 'app-1',
+          overallScore: 68,
+          scoreBand: 'MID',
+          skillsScore: 50,
+          experienceScore: 80,
+          educationScore: 100,
+          semanticTfidfScore: 65,
+          certificationScore: 0,
+          topMatchingTerms: ['heritage', 'hospitality', 'guiding'],
+          computedAt: new Date().toISOString(),
+          breakdown: {
+            overallScore: 68,
+            scoreBand: 'MID',
+            bandLabel: 'Partial match',
+            topMatchingTerms: ['heritage', 'hospitality', 'guiding'],
+            computedAt: new Date().toISOString(),
+            skillsMatch: {
+              score: 50,
+              weight: 40,
+              weightedScore: 20,
+              matchedItems: ['Public Speaking'],
+              missingItems: ['First Aid'],
+              details: { totalRequired: 2, missingMustHave: ['First Aid'] },
+            },
+            experienceMatch: { score: 80, weight: 25, weightedScore: 20, details: { experienceGap: 0 } },
+            educationMatch: { score: 100, weight: 15, weightedScore: 15, details: { educationMet: true } },
+            semanticMatch: { score: 65, weight: 15, weightedScore: 10 },
+            certificationMatch: {
+              score: 0,
+              weight: 5,
+              weightedScore: 0,
+              matchedItems: [],
+              missingItems: ['Licensed Tourist Guide'],
+            },
+          },
+        },
+        isLoading: false,
+        error: null,
+      } as any);
 
       renderWithProviders(
         <ApplicationScoreBreakdownModal
@@ -349,12 +393,16 @@ describe('Epic 13: Offers, Hiring & Applicant Career Tools (FR-RC-24, FR-RC-25, 
         />
       );
 
-      expect(screen.getByText('84% ATS Match')).toBeInTheDocument();
+      expect(screen.getByText('68% ATS Match')).toBeInTheDocument();
       expect(screen.getByText('Skills Match')).toBeInTheDocument();
       expect(screen.getByText('Experience Match')).toBeInTheDocument();
       expect(screen.getByText('Education Match')).toBeInTheDocument();
-      expect(screen.getByText('Matched Competencies')).toBeInTheDocument();
-      expect(screen.getByText('Identified Skill Gaps')).toBeInTheDocument();
+      expect(screen.getByText('Public Speaking')).toBeInTheDocument();
+      expect(screen.getByText('First Aid')).toBeInTheDocument();
+      expect(screen.getByText('Licensed Tourist Guide')).toBeInTheDocument();
+      expect(screen.getByText('heritage')).toBeInTheDocument();
+      expect(screen.queryByText('Cloud Infrastructure')).not.toBeInTheDocument();
+      expect(screen.queryByText('CI/CD Pipelines')).not.toBeInTheDocument();
     });
   });
 });

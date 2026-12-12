@@ -198,6 +198,7 @@ export class AtsScoringService {
     const application = await prisma.application.findUnique({
       where: { id: applicationId },
       include: {
+        cv: true,
         applicant: {
           include: {
             applicantSkills: { include: { skill: true } },
@@ -238,7 +239,7 @@ export class AtsScoringService {
       educationLevel: applicant.educations[0]?.degree || 'None',
       fieldOfStudy: applicant.educations[0]?.fieldOfStudy || undefined,
       certifications: applicant.certifications.map((c) => c.name),
-      rawCvText: applicant.cvs[0]?.parsedText || undefined,
+      rawCvText: application.cv?.parsedText || applicant.cvs[0]?.parsedText || undefined,
     };
 
     const jobInput: JobScoreInput = {
