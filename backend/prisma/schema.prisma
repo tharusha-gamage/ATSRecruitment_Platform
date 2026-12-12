@@ -308,10 +308,10 @@ model Company {
   slug        String        @unique
   industry    String?
   size        String?
-  logoUrl     String?       @map("logo_url")
-  website     String?
+  logoUrl     String?       @map("logo_url") @db.Text
+  website     String?       @db.Text
   description String?       @db.Text
-  coverPhotoUrl    String?  @map("cover_photo_url")
+  coverPhotoUrl    String?  @map("cover_photo_url") @db.Text
   locationsJson    Json?    @map("locations_json")
   cultureMediaJson Json?    @map("culture_media_json")
   socialLinksJson  Json?    @map("social_links_json")

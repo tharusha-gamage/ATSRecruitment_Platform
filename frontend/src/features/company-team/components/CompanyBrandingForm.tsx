@@ -155,7 +155,10 @@ export const CompanyBrandingForm: React.FC<CompanyBrandingFormProps> = ({ profil
       setTimeout(() => setSaveSuccess(false), 4000);
     } catch (err: any) {
       setErrorMsg(
-        err.response?.data?.message || err.message || 'Failed to update company branding profile'
+        err.response?.data?.error?.message ||
+          err.response?.data?.message ||
+          err.message ||
+          'Failed to update company branding profile'
       );
     }
   };

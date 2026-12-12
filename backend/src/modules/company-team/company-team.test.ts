@@ -432,5 +432,22 @@ describe('Epic 17 — Recruiter: Company, Team & Subscription Plan Seat Manageme
       // Clean up job
       await prisma.jobVacancy.delete({ where: { id: job.id } });
     });
+
+    it('updates company profile with long URLs exceeding 191 characters', async () => {
+      const longUrl = `https://example.com/company/${'a'.repeat(220)}`;
+      const updated = await CompanyTeamService.updateCompanyProfile(
+        testCompanyId,
+        {
+          website: longUrl,
+          logoUrl: `${longUrl}/logo.png`,
+          coverPhotoUrl: `${longUrl}/cover.jpg`,
+        },
+        adminUserId
+      );
+
+      expect(updated.website).toBe(longUrl);
+      expect(updated.logoUrl).toBe(`${longUrl}/logo.png`);
+      expect(updated.coverPhotoUrl).toBe(`${longUrl}/cover.jpg`);
+    });
   });
 });
